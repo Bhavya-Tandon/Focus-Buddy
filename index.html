@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Focus Buddy | Dashboard</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --text: #202235;
+      --muted: #85899b;
+      --line: #eceef4;
+      --purple: #7657e8;
+      --purple-light: #f0edff;
+      --shadow: 0 8px 28px rgba(37, 35, 70, .055);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "DM Sans", sans-serif;
+    }
+    .app { min-height: 100vh; display: flex; }
+
+    .sidebar {
+      width: 238px;
+      background: #fff;
+      border-right: 1px solid var(--line);
+      padding: 27px 17px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 10px;
+      margin-bottom: 42px;
+      font: 800 19px "Manrope", sans-serif;
+      letter-spacing: -.7px;
+    }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 12px;
+      display: grid; place-items: center;
+      color: #fff; background: var(--purple);
+      font-size: 19px;
+    }
+    .nav-label {
+      padding: 0 12px;
+      color: #a5a8b5;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      margin-bottom: 12px;
+    }
+    .nav { display: grid; gap: 7px; }
+    .nav a {
+      text-decoration: none;
+      color: #777c8f;
+      padding: 12px 13px;
+      border-radius: 11px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .nav a.active { color: var(--purple); background: var(--purple-light); }
+    .nav-icon { width: 19px; text-align: center; font-size: 16px; }
+    .sidebar-bottom {
+      margin-top: auto;
+      background: #f8f7ff;
+      border: 1px solid #eeebff;
+      border-radius: 14px;
+      padding: 15px;
+    }
+    .sidebar-bottom strong { font-size: 12px; }
+    .sidebar-bottom p { color: var(--muted); font-size: 11px; line-height: 1.5; margin: 7px 0 0; }
+
+    .main { width: calc(100% - 238px); margin-left: 238px; padding: 30px 38px 50px; max-width: 1600px; }
+    .storage-warning { margin-bottom: 18px; padding: 13px 15px; color: #704b12; background: #fff8e8; border: 1px solid #f1dfb8; border-radius: 12px; font-size: 12px; line-height: 1.5; }
+    .storage-warning[hidden] { display: none; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 30px; }
+    .eyebrow { color: var(--purple); font-size: 11px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; }
+    h1 { font: 800 27px "Manrope", sans-serif; margin: 5px 0 0; letter-spacing: -.8px; }
+    .top-right { display: flex; align-items: center; gap: 12px; }
+    .date-pill, .avatar {
+      background: #fff; border: 1px solid var(--line); border-radius: 11px;
+      padding: 10px 13px; font-size: 12px; color: #686d80;
+    }
+    .avatar { width: 38px; height: 38px; padding: 0; display: grid; place-items: center; color: var(--purple); font-weight: 700; background: var(--purple-light); border: 0; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 23px; }
+    .stat-card, .panel, .session-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow);
+    }
+    .stat-card { padding: 19px 20px; min-height: 126px; }
+    .stat-top { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; font-weight: 600; }
+    .stat-icon { width: 33px; height: 33px; border-radius: 10px; display: grid; place-items: center; background: var(--purple-light); color: var(--purple); font-size: 15px; }
+    .stat-number { font: 800 27px "Manrope", sans-serif; margin-top: 12px; letter-spacing: -.7px; }
+    .stat-note { color: #a0a3b0; font-size: 10px; margin-top: 3px; }
+
+    .section-heading { display: flex; justify-content: space-between; align-items: center; margin: 27px 0 13px; }
+    h2 { font: 700 16px "Manrope", sans-serif; margin: 0; letter-spacing: -.3px; }
+    .subtext { color: var(--muted); font-size: 11px; margin-top: 4px; }
+    .text-link { color: var(--purple); font-size: 11px; font-weight: 700; text-decoration: none; }
+
+    .today-progress { padding: 19px 21px; margin-bottom: 23px; }
+    .progress-row { display: flex; justify-content: space-between; align-items: center; gap: 15px; }
+    .progress-title { font-weight: 700; font-size: 13px; }
+    .progress-caption { color: var(--muted); font-size: 11px; margin-top: 5px; }
+    .progress-value { font: 800 17px "Manrope", sans-serif; }
+    .session-card { padding: 21px 23px; display: grid; grid-template-columns: minmax(180px, 1.4fr) 1.7fr auto; gap: 18px; align-items: center; }
+    .session-tag { display: inline-block; background: #f0edff; color: var(--purple); border-radius: 6px; padding: 5px 8px; font-size: 10px; font-weight: 700; margin-bottom: 9px; }
+    .session-card h3 { font: 700 17px "Manrope", sans-serif; margin: 0 0 5px; }
+    .session-meta { color: var(--muted); font-size: 11px; }
+    .subject-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+    .subject-tags span { padding: 12px 16px; background: #f2f0fa; border: 1px solid #ddd9ed; border-radius: 8px; color: #343148; font-size: 16px; font-weight: 600; }
+    .session-action { text-align: right; }
+    .duration { font: 700 18px "Manrope", sans-serif; margin-bottom: 10px; }
+    .primary-btn {
+      border: 0; border-radius: 9px; padding: 10px 14px; background: var(--purple);
+      color: #fff; font-size: 11px; font-weight: 700; box-shadow: 0 5px 12px #7657e833;
+    }
+    .primary-btn:hover { background: #6545d8; }
+    .secondary-btn { border: 1px solid var(--line); background: #fff; color: #686d80; border-radius: 9px; padding: 9px 12px; font-size: 11px; font-weight: 700; }
+
+    .lower-grid { display: grid; grid-template-columns: 1.25fr .9fr; gap: 17px; align-items: start; }
+    .panel { padding: 19px 20px; }
+    .pending-list { display: grid; gap: 11px; margin-top: 16px; }
+    .pending-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px; border: 1px solid #f0f0f5; border-radius: 11px; }
+    .pending-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .subject-icon { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: #f2efff; color: var(--purple); flex-shrink: 0; }
+    .pending-name { font-size: 12px; font-weight: 700; }
+    .pending-detail { color: var(--muted); font-size: 10px; margin-top: 4px; }
+    .time-label { color: #777c8f; font-size: 10px; white-space: nowrap; }
+    .quick-actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 18px; }
+    .quick-actions a { flex: 1; min-width: 110px; text-align: center; text-decoration: none; }
+    .session-action a { display: inline-block; text-decoration: none; }
+    .empty-note { color: var(--muted); font-size: 11px; padding: 14px 0 2px; }
+
+    @media (max-width: 1050px) {
+      .main { padding: 26px 24px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .session-card { grid-template-columns: 1fr 1fr; }
+      .session-action { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; text-align: left; }
+    }
+    @media (max-width: 720px) {
+      .sidebar { width: 66px; padding: 20px 9px; align-items: center; }
+      .brand { padding: 0; margin-bottom: 32px; }
+      .brand-name, .nav-label, .nav-text, .sidebar-bottom { display: none; }
+      .nav { width: 100%; }
+      .nav a { justify-content: center; padding: 12px 5px; }
+      .nav-icon { font-size: 18px; }
+      .main { width: calc(100% - 66px); margin-left: 66px; padding: 22px 14px 35px; }
+      .topbar { align-items: flex-start; }
+      h1 { font-size: 23px; }
+      .date-pill { display: none; }
+      .stats { gap: 10px; }
+      .stat-card { padding: 14px; min-height: 112px; }
+      .stat-number { font-size: 23px; }
+      .stat-top { font-size: 10px; }
+      .lower-grid { grid-template-columns: 1fr; }
+      .session-card { grid-template-columns: 1fr; padding: 17px; }
+      .session-action { grid-column: auto; }
+      .subject-tags { margin: 2px 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">✦</div><span class="brand-name">focus buddy</span></div>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="nav">
+        <a class="active" href="index.html"><span class="nav-icon">▦</span><span class="nav-text">Dashboard</span></a>
+        <a href="focus sessions.html"><span class="nav-icon">◷</span><span class="nav-text">Focus Sessions</span></a>
+        <a href="My chapters.html"><span class="nav-icon">▤</span><span class="nav-text">My chapters</span></a>
+        <a href="Badges.html"><span class="nav-icon">◎</span><span class="nav-text">Badges</span></a>
+        
+      </nav>
+      <div class="sidebar-bottom">
+        <strong>Small steps add up.</strong>
+        <p>Keep showing up for your goals. One session at a time.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">YOUR STUDY SPACE</div>
+          <h1>Good morning!</h1>
+          
+        </div>
+        <div class="top-right">
+          <div class="date-pill" id="todayDate">Sunday, 29 November</div>
+          <div class="avatar">B</div>
+        </div>
+      </header>
+
+      <div class="storage-warning" id="storageWarning" role="status" hidden>
+        This app is opened as a local file. To share sessions and update dashboard stats, open the project with VS Code Live Server and use its http:// address.
+      </div>
+
+      <section class="stats">
+        <article class="stat-card">
+          <div class="stat-top"><span>Total study hours</span><span class="stat-icon">◷</span></div>
+          <div class="stat-number" id="totalHours">0 hrs</div>
+          <div class="stat-note"></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Studied today</span><span class="stat-icon">◴</span></div>
+          <div class="stat-number" id="todayHours">0m</div>
+          <div class="stat-note"></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Study streak</span><span class="stat-icon">✦</span></div>
+          <div class="stat-number" id="streak">0 days</div>
+          <div class="stat-note"></div>
+        </article>
+        <article class="stat-card">
+          <div class="stat-top"><span>Saved chapters</span><span class="stat-icon">▤</span></div>
+          <div class="stat-number" id="chapterCount">0</div>
+          <div class="stat-note"></div>
+        </article>
+      </section>
+
+      <section class="panel today-progress">
+        <div class="progress-row">
+          <div>
+            <div class="progress-title">Your study plan</div>
+            <div class="progress-caption" id="planSummary">Sessions and chapters you save will appear here.</div>
+          </div>
+          <div class="progress-value" id="pendingSessionCount">0 sessions</div>
+        </div>
+        <div class="quick-actions">
+          <a class="primary-btn" href="form.html">Plan a focus session</a>
+          <a class="secondary-btn" href="My chapters.html">Manage chapters</a>
+        </div>
+      </section>
+
+      <div class="section-heading">
+        <div><h2>Next focus session</h2></div>
+        <a class="text-link" href="focus sessions.html">View all sessions →</a>
+      </div>
+
+      <div id="nextSessionContainer"></div>
+      <p class="empty-note" id="nextSessionEmpty">No focus sessions saved yet. <a class="text-link" href="form.html">Create one</a>.</p>
+
+      <div class="lower-grid">
+        <section>
+          <div class="section-heading">
+            <div><h2>Pending focus sessions</h2></div>
+            <a class="text-link" href="focus sessions.html">See all</a>
+          </div>
+          <div class="panel pending-list" id="pendingSessions">
+            <p class="empty-note">No pending focus sessions.</p>
+          </div>
+        </section>
+
+        <section>
+          <div class="section-heading">
+            <div><h2>My chapters</h2></div>
+            <a class="text-link" href="My chapters.html">Manage</a>
+          </div>
+          <div class="panel pending-list" id="dashboardChapters">
+            <p class="empty-note">No chapters saved yet.</p>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const date = new Date();
+    document.getElementById("todayDate").textContent =
+      date.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+
+
+
+
+function initializeDashboard() {
+
+    const elements = {
+        totalHours: document.getElementById("totalHours"),
+        todayHours: document.getElementById("todayHours"),
+        streak: document.getElementById("streak"),
+        completedTasks: document.getElementById("completedTasks"),
+        pendingGoals: document.getElementById("pendingGoals"),
+        sessionsContainer: document.getElementById("sessionsContainer")
+    };
+
+    if (elements.totalHours)
+        elements.totalHours.textContent = "0 hrs";
+
+    if (elements.todayHours)
+        elements.todayHours.textContent = "0 hrs";
+
+    if (elements.streak)
+        elements.streak.textContent = "0 days";
+
+    if (elements.completedTasks)
+        elements.completedTasks.textContent = "0";
+
+    if (elements.pendingGoals)
+        elements.pendingGoals.textContent = "0";
+
+    if (elements.sessionsContainer) {
+        elements.sessionsContainer.innerHTML = `
+            <div class="empty-state">
+                <p>No focus sessions yet</p>
+                <span>Your focus sessions will appear here.</span>
+            </div>
+        `;
+    }
+
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    initializeDashboard();
+});
+
+let goals = JSON.parse(localStorage.getItem("goals")) || [];
+
+let sessions = JSON.parse(localStorage.getItem("sessions")) || [];
+
+let completedTasks = JSON.parse(localStorage.getItem("completedTasks")) || [];
+
+let studyHours = Number(localStorage.getItem("studyHours")) || 0;
+
+
+function saveData() {
+    localStorage.setItem("goals", JSON.stringify(goals));
+    localStorage.setItem("sessions", JSON.stringify(sessions));
+    localStorage.setItem("completedTasks", JSON.stringify(completedTasks));
+    localStorage.setItem("studyHours", studyHours);
+}
+
+
+function updateDashboard() {
+
+    const totalGoals = goals.length;
+
+    const pendingGoals = goals.filter(
+        goal => !goal.completed
+    ).length;
+
+    const completedSessions = sessions.filter(
+        session => session.completed
+    );
+
+    const today = new Date().toDateString();
+
+    const todaySessions = completedSessions.filter(
+        session => new Date(session.completedAt || session.date).toDateString() === today
+    );
+
+    const todayHours = todaySessions.reduce(
+        (total, session) => total + session.duration,
+        0
+    );
+
+    const totalHours = completedSessions.reduce(
+        (total, session) => total + session.duration,
+        0
+    );
+
+    const pendingElement = document.getElementById("pendingGoals");
+    const totalHoursElement = document.getElementById("totalHours");
+    const todayHoursElement = document.getElementById("todayHours");
+
+    if (pendingElement) pendingElement.textContent = pendingGoals;
+
+    if (totalHoursElement) totalHoursElement.textContent =
+        (totalHours / 60).toFixed(1);
+
+    if (todayHoursElement) todayHoursElement.textContent =
+        (todayHours / 60).toFixed(1);
+
+    saveData();
+}
+
+
+function addGoal(title) {
+
+    if (!title.trim()) return;
+
+    const goal = {
+        id: Date.now(),
+        title: title,
+        completed: false,
+        createdAt: new Date().toISOString()
+    };
+
+    goals.push(goal);
+
+    saveData();
+    updateDashboard();
+}
+
+
+function completeGoal(id) {
+
+    const goal = goals.find(goal => goal.id === id);
+
+    if (!goal) return;
+
+    goal.completed = !goal.completed;
+
+    saveData();
+    updateDashboard();
+}
+
+
+function createSession(title, duration, date) {
+
+    if (!title.trim() || duration <= 0) return;
+
+    const session = {
+        id: Date.now(),
+        title: title,
+        duration: Number(duration),
+        date: date || new Date().toISOString(),
+        completed: false
+    };
+
+    sessions.push(session);
+
+    saveData();
+    updateDashboard();
+}
+
+
+function completeSession(id) {
+
+    const session = sessions.find(
+        session => session.id === id
+    );
+
+    if (!session || session.completed) return;
+
+    session.completed = true;
+    session.completedAt = new Date().toISOString();
+
+    completedTasks.push({
+        id: Date.now(),
+        title: session.title,
+        date: new Date().toISOString()
+    });
+
+    saveData();
+    updateDashboard();
+}
+
+
+function deleteSession(id) {
+
+    sessions = sessions.filter(
+        session => session.id !== id
+    );
+
+    saveData();
+    updateDashboard();
+}
+
+
+function getPendingSessions() {
+
+    return sessions.filter(
+        session => !session.completed
+    );
+}
+
+
+function getCompletedTasks() {
+
+    return completedTasks;
+}
+
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    updateDashboard();
+
+});
+
+  </script>
+<script>
+  (() => {
+    const sessionContainer = document.getElementById("nextSessionContainer");
+    const nextSessionEmpty = document.getElementById("nextSessionEmpty");
+    const pendingContainer = document.getElementById("pendingSessions");
+    const chaptersContainer = document.getElementById("dashboardChapters");
+    const storageWarning = document.getElementById("storageWarning");
+    storageWarning.hidden = location.protocol !== "file:";
+
+    function readArray(key) {
+      const value = JSON.parse(localStorage.getItem(key) || "[]");
+      if (!Array.isArray(value)) {
+        throw new TypeError(`Saved ${key} data must be a list.`);
+      }
+      return value;
+    }
+
+    function parseDate(value, time) {
+      if (typeof value !== "string" || !value) return null;
+      const dateValue = value.length === 10
+        ? `${value}T${time || "00:00"}:00`
+        : value;
+      const date = new Date(dateValue);
+      return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    function dateKey(date) {
+      return [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        String(date.getDate()).padStart(2, "0")
+      ].join("-");
+    }
+
+    function sessionActivityDate(session) {
+      return parseDate(session.completedAt) || parseDate(session.date, session.startTime);
+    }
+
+    function formatStudyTime(minutes) {
+      const safeMinutes = Math.max(0, Math.round(minutes));
+      const hours = Math.floor(safeMinutes / 60);
+      const rest = safeMinutes % 60;
+      return hours ? `${hours}h ${rest}m` : `${rest}m`;
+    }
+
+    function sessionChapters(session) {
+      if (Array.isArray(session.chapters)) return session.chapters;
+      if (typeof session.chapters !== "string") return [];
+      return session.chapters.split(/[,\n]+/).map((chapter) => chapter.trim()).filter(Boolean);
+    }
+
+    function makeText(parent, tagName, className, value) {
+      const element = document.createElement(tagName);
+      element.className = className;
+      element.textContent = value;
+      parent.append(element);
+      return element;
+    }
+
+    function renderNextSession(session) {
+      sessionContainer.replaceChildren();
+      if (!session) {
+        nextSessionEmpty.hidden = false;
+        return;
+      }
+
+      nextSessionEmpty.hidden = true;
+      const card = document.createElement("article");
+      card.className = "session-card";
+
+      const details = document.createElement("div");
+      makeText(details, "span", "session-tag", "UPCOMING");
+      makeText(details, "h3", "", session.title || session.name || "Focus session");
+      const date = parseDate(session.date, session.startTime);
+      const dateText = date
+        ? date.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })
+        : "Date not set";
+      const timeText = session.startTime && session.endTime
+        ? ` · ${session.startTime}–${session.endTime}`
+        : "";
+      makeText(details, "div", "session-meta", `${dateText}${timeText}`);
+      card.append(details);
+
+      const tags = document.createElement("div");
+      tags.className = "subject-tags";
+      sessionChapters(session).forEach((chapter) => makeText(tags, "span", "", chapter));
+      if (tags.childElementCount === 0) {
+        makeText(tags, "span", "", "No chapters selected");
+      }
+      card.append(tags);
+
+      const action = document.createElement("div");
+      action.className = "session-action";
+      const duration = Number(session.duration);
+      makeText(
+        action,
+        "div",
+        "duration",
+        Number.isFinite(duration) && duration > 0
+          ? formatStudyTime(duration)
+          : "Duration not set"
+      );
+      const viewLink = document.createElement("a");
+      viewLink.className = "primary-btn";
+      viewLink.href = "focus sessions.html";
+      viewLink.textContent = "View session";
+      action.append(viewLink);
+      card.append(action);
+      sessionContainer.append(card);
+    }
+
+    function renderPendingSessions(sessions) {
+      pendingContainer.replaceChildren();
+      if (sessions.length === 0) {
+        makeText(pendingContainer, "p", "empty-note", "No pending focus sessions.");
+        return;
+      }
+
+      sessions.slice(0, 3).forEach((session) => {
+        const item = document.createElement("div");
+        item.className = "pending-item";
+        const left = document.createElement("div");
+        left.className = "pending-left";
+        const title = session.title || session.name || "Focus session";
+        makeText(left, "div", "subject-icon", title.charAt(0).toUpperCase());
+        const details = document.createElement("div");
+        makeText(details, "div", "pending-name", title);
+        const chapters = sessionChapters(session);
+        makeText(
+          details,
+          "div",
+          "pending-detail",
+          chapters.length ? chapters.join(" · ") : "No chapters selected"
+        );
+        left.append(details);
+        item.append(left);
+
+        const date = parseDate(session.date, session.startTime);
+        const dateText = date
+          ? date.toLocaleDateString("en-IN", { month: "short", day: "numeric" })
+          : "Date not set";
+        makeText(
+          item,
+          "div",
+          "time-label",
+          `${dateText}${session.startTime ? ` · ${session.startTime}` : ""}`
+        );
+        pendingContainer.append(item);
+      });
+    }
+
+    function renderChapters(chapters) {
+      chaptersContainer.replaceChildren();
+      if (chapters.length === 0) {
+        makeText(chaptersContainer, "p", "empty-note", "No chapters saved yet.");
+        return;
+      }
+
+      chapters.slice(0, 5).forEach((chapter) => {
+        const item = document.createElement("div");
+        item.className = "pending-item";
+        const left = document.createElement("div");
+        left.className = "pending-left";
+        makeText(left, "div", "subject-icon", "C");
+        makeText(left, "div", "pending-name", chapter);
+        item.append(left);
+        chaptersContainer.append(item);
+      });
+
+      if (chapters.length > 5) {
+        makeText(chaptersContainer, "p", "empty-note", `And ${chapters.length - 5} more…`);
+      }
+    }
+
+    function renderDashboard() {
+      const currentSessions = readArray("sessions");
+      const chapters = readArray("chapters").filter(
+        (chapter) => typeof chapter === "string" && chapter.trim()
+      );
+      sessions = currentSessions;
+      goals = readArray("goals");
+      completedTasks = readArray("completedTasks");
+      studyHours = Number(localStorage.getItem("studyHours")) || 0;
+      const pending = currentSessions
+        .filter((session) => !session.completed)
+        .sort((first, second) => {
+          const firstDate = parseDate(first.date, first.startTime);
+          const secondDate = parseDate(second.date, second.startTime);
+          return (firstDate ? firstDate.getTime() : 0) -
+            (secondDate ? secondDate.getTime() : 0);
+        });
+      const completed = currentSessions.filter((session) => session.completed);
+      const completedMinutes = completed.reduce(
+        (total, session) => total + (Number(session.duration) || 0),
+        0
+      );
+      const today = new Date();
+      const todayKey = dateKey(today);
+      const todayMinutes = completed.reduce((total, session) => {
+        const sessionDate = sessionActivityDate(session);
+        return sessionDate && dateKey(sessionDate) === todayKey
+          ? total + (Number(session.duration) || 0)
+          : total;
+      }, 0);
+      const completedDays = new Set(
+        completed
+          .map(sessionActivityDate)
+          .filter(Boolean)
+          .map(dateKey)
+      );
+      const streakStart = new Date(today);
+      if (!completedDays.has(todayKey)) streakStart.setDate(streakStart.getDate() - 1);
+      let streak = 0;
+      while (completedDays.has(dateKey(streakStart))) {
+        streak++;
+        streakStart.setDate(streakStart.getDate() - 1);
+      }
+
+      document.getElementById("totalHours").textContent = formatStudyTime(completedMinutes);
+      document.getElementById("todayHours").textContent = formatStudyTime(todayMinutes);
+      document.getElementById("streak").textContent = `${streak} ${streak === 1 ? "day" : "days"}`;
+      document.getElementById("chapterCount").textContent = String(chapters.length);
+      document.getElementById("pendingSessionCount").textContent =
+        `${pending.length} ${pending.length === 1 ? "session" : "sessions"}`;
+      document.getElementById("planSummary").textContent =
+        `${chapters.length} saved ${chapters.length === 1 ? "chapter" : "chapters"} · ${pending.length} planned ${pending.length === 1 ? "session" : "sessions"}.`;
+
+      renderNextSession(pending[0]);
+      renderPendingSessions(pending);
+      renderChapters(chapters);
+    }
+
+    document.addEventListener("DOMContentLoaded", renderDashboard);
+    window.addEventListener("storage", (event) => {
+      if (event.key === null || ["sessions", "chapters"].includes(event.key)) {
+        renderDashboard();
+      }
+    });
+  })();
+</script>
+</body>
+</html>

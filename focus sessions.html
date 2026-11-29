@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Focus Buddy | Dashboard</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
+
+    :root {
+      --bg: #f6f7fb;
+      --surface: #ffffff;
+      --text: #202235;
+      --muted: #85899b;
+      --line: #eceef4;
+      --purple: #7657e8;
+      --purple-light: #f0edff;
+      --shadow: 0 8px 28px rgba(37, 35, 70, .055);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "DM Sans", sans-serif;
+    }
+    button { font: inherit; cursor: pointer; }
+    .app { min-height: 100vh; display: flex; }
+
+    .sidebar {
+      width: 238px;
+      background: #fff;
+      border-right: 1px solid var(--line);
+      padding: 27px 17px;
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      inset: 0 auto 0 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0 10px;
+      margin-bottom: 42px;
+      font: 800 19px "Manrope", sans-serif;
+      letter-spacing: -.7px;
+    }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: 12px;
+      display: grid; place-items: center;
+      color: #fff; background: var(--purple);
+      font-size: 19px;
+    }
+    .nav-label {
+      padding: 0 12px;
+      color: #a5a8b5;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      margin-bottom: 12px;
+    }
+    .nav { display: grid; gap: 7px; }
+    .nav a {
+      text-decoration: none;
+      color: #777c8f;
+      padding: 12px 13px;
+      border-radius: 11px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .nav a.active { color: var(--purple); background: var(--purple-light); }
+    .nav-icon { width: 19px; text-align: center; font-size: 16px; }
+    .sidebar-bottom {
+      margin-top: auto;
+      background: #f8f7ff;
+      border: 1px solid #eeebff;
+      border-radius: 14px;
+      padding: 15px;
+    }
+    .sidebar-bottom strong { font-size: 12px; }
+    .sidebar-bottom p { color: var(--muted); font-size: 11px; line-height: 1.5; margin: 7px 0 0; }
+
+    .main { width: calc(100% - 238px); margin-left: 238px; padding: 30px 38px 50px; max-width: 1600px; }
+
+    .section-heading { display: flex; justify-content: space-between; align-items: center; margin: 27px 0 13px; }
+    h2 { font: 700 20px "Manrope", sans-serif; margin: 0; letter-spacing: -.3px; }
+    .subtext { color: var(--muted); font-size: 11px; margin-top: 4px; }
+
+    .session-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 21px 23px; display: grid; grid-template-columns: minmax(180px, 1.4fr) 1.7fr auto; gap: 18px; align-items: center; }
+    .session-tag { display: inline-block; background: #f0edff; color: var(--purple); border-radius: 6px; padding: 5px 8px; font-size: 10px; font-weight: 700; margin-bottom: 9px; }
+    .session-card h3 { font: 700 17px "Manrope", sans-serif; margin: 0 0 5px; }
+    .session-meta { color: var(--muted); font-size: 11px; }
+    .subject-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+    .subject-tags span { padding: 12px 16px; background: #f2f0fa; border: 1px solid #ddd9ed; border-radius: 8px; color: #343148; font-size: 16px; font-weight: 600; }
+    .session-action { text-align: right; }
+    .duration { font: 700 18px "Manrope", sans-serif; margin-bottom: 10px; }
+    .session-action .duration { margin-bottom: 8px; }
+    .timer-readout { font-variant-numeric: tabular-nums; }
+    .primary-btn {
+      border: 0; border-radius: 9px; padding: 10px 14px; background: var(--purple);
+      color: #fff; font-size: 11px; font-weight: 700; box-shadow: 0 5px 12px #7657e833;
+    }
+    .primary-btn:hover { background: #6545d8; }
+    .empty-note { color: var(--muted); font-size: 11px; padding: 14px 0 2px; }
+    .focus-session-list { display: grid; gap: 14px; }
+
+    @media (max-width: 1050px) {
+      .main { padding: 26px 24px; }
+      .session-card { grid-template-columns: 1fr 1fr; }
+      .session-action { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; text-align: left; }
+    }
+    @media (max-width: 720px) {
+      .sidebar { width: 66px; padding: 20px 9px; align-items: center; }
+      .brand { padding: 0; margin-bottom: 32px; }
+      .brand-name, .nav-label, .nav-text, .sidebar-bottom { display: none; }
+      .nav { width: 100%; }
+      .nav a { justify-content: center; padding: 12px 5px; }
+      .nav-icon { font-size: 18px; }
+      .main { width: calc(100% - 66px); margin-left: 66px; padding: 22px 14px 35px; }
+      .session-card { grid-template-columns: 1fr; padding: 17px; }
+      .session-action { grid-column: auto; }
+      .subject-tags { margin: 2px 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">✦</div><span class="brand-name">focus buddy</span></div>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="nav">
+        <a  href="index.html"><span class="nav-icon">▦</span><span class="nav-text">Dashboard</span></a>
+        <a class="active" href="focus sessions.html"><span class="nav-icon">◷</span><span class="nav-text">Focus Sessions</span></a>
+        <a href="My chapters.html"><span class="nav-icon">▤</span><span class="nav-text">My chapters</span></a>
+        <a href="Badges.html"><span class="nav-icon">◎</span><span class="nav-text">Badges</span></a>
+        
+      </nav>
+      <div class="sidebar-bottom">
+        <strong>Small steps add up.</strong>
+        <p>Keep showing up for your goals. One session at a time.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section>
+        <div class="section-heading">
+          <div>
+            <h2>Focus sessions</h2>
+            <div class="subtext"></div>
+          </div>
+          <button class="primary-btn" onclick="window.location.href='form.html'">Create session</button>
+        </div>
+        <div class="focus-session-list" id="sessionsContainer"></div>
+        <p class="empty-note" id="sessionsEmpty">No focus sessions saved yet.</p>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    const todayDateElem = document.getElementById('todayDate');
+    if (todayDateElem) {
+      const today = new Date();
+      const options = { weekday: 'long', day: 'numeric', month: 'long' };
+      todayDateElem.textContent = today.toLocaleDateString(undefined, options);
+    }
+
+    const sessionsContainer = document.getElementById("sessionsContainer");
+    const sessionsEmpty = document.getElementById("sessionsEmpty");
+    let savedSessions = [];
+    let lastSessionListKey = null;
+    const timerIntervals = new Set();
+
+    function formatDuration(minutes) {
+      const hours = Math.floor(minutes / 60);
+      const remainingMinutes = minutes % 60;
+      if (hours && remainingMinutes) return `${hours}h ${remainingMinutes}m`;
+      if (hours) return `${hours} ${hours === 1 ? "hour" : "hours"}`;
+      return `${remainingMinutes} min`;
+    }
+
+    function formatTimer(seconds) {
+      const hours = Math.floor(seconds / 3600);
+      const minutes = Math.floor((seconds % 3600) / 60);
+      const remainingSeconds = seconds % 60;
+      return [hours, minutes, remainingSeconds]
+        .map((part) => String(part).padStart(2, "0"))
+        .join(":");
+    }
+
+    function addText(parent, tagName, className, text) {
+      const element = document.createElement(tagName);
+      element.className = className;
+      element.textContent = text;
+      parent.append(element);
+      return element;
+    }
+
+    function displaySession(session) {
+      const card = document.createElement("article");
+      card.className = "session-card";
+
+      const details = document.createElement("div");
+      addText(details, "span", "session-tag", "SAVED SESSION");
+      addText(details, "h3", "", session.title || session.name || "Focus session");
+      const dateLabel = session.date
+        ? new Date(session.date.length === 10 ? `${session.date}T00:00:00` : session.date)
+            .toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" })
+        : "Date not set";
+      const timeLabel = session.startTime && session.endTime
+        ? ` · ${session.startTime}–${session.endTime}`
+        : "";
+      addText(details, "div", "session-meta", `${dateLabel}${timeLabel}`);
+      card.append(details);
+
+      const tags = document.createElement("div");
+      tags.className = "subject-tags";
+      const chapters = typeof session.chapters === "string"
+        ? session.chapters.split(/[\n,]+/).map((chapter) => chapter.trim()).filter(Boolean)
+        : [];
+      chapters.forEach((chapter) => addText(tags, "span", "", chapter));
+      card.append(tags);
+
+      const action = document.createElement("div");
+      action.className = "session-action";
+      const duration = Number(session.duration);
+      const totalSeconds = Number.isFinite(duration) && duration > 0
+        ? Math.floor(duration * 60)
+        : 0;
+      let remainingSeconds = session.completed
+        ? 0
+        : Number.isFinite(Number(session.timerRemainingSeconds))
+          ? Math.min(totalSeconds, Math.max(0, Number(session.timerRemainingSeconds)))
+          : totalSeconds;
+      let startedAt = typeof session.timerStartedAt === "number"
+        ? session.timerStartedAt
+        : null;
+      let startingSeconds = remainingSeconds;
+
+      if (startedAt !== null && remainingSeconds > 0) {
+        remainingSeconds = Math.max(0, Math.ceil(
+          startingSeconds - (Date.now() - startedAt) / 1000
+        ));
+      }
+
+      const timerReadout = addText(
+        action,
+        "div",
+        "duration timer-readout",
+        startedAt === null && remainingSeconds === totalSeconds
+          ? (duration > 0 ? formatDuration(duration) : "Duration not set")
+          : formatTimer(remainingSeconds)
+      );
+      const timerButton = document.createElement("button");
+      timerButton.className = "primary-btn";
+      timerButton.type = "button";
+      timerButton.textContent = session.completed || remainingSeconds === 0
+        ? "Completed"
+        : startedAt === null
+          ? (remainingSeconds < totalSeconds ? "Resume session" : "Start session")
+          : "Pause session";
+      timerButton.disabled = totalSeconds === 0 || remainingSeconds === 0;
+      action.append(timerButton);
+      card.append(action);
+      sessionsContainer.append(card);
+
+      let timerInterval = null;
+      function saveTimer() {
+        session.timerRemainingSeconds = remainingSeconds;
+        session.timerStartedAt = startedAt;
+        localStorage.setItem("sessions", JSON.stringify(savedSessions));
+      }
+
+      function finishTimer() {
+        remainingSeconds = 0;
+        startedAt = null;
+        session.completed = true;
+        session.completedAt = session.completedAt || new Date().toISOString();
+        saveTimer();
+        window.clearInterval(timerInterval);
+        timerIntervals.delete(timerInterval);
+        timerInterval = null;
+        timerReadout.textContent = "00:00:00";
+        timerButton.textContent = "Completed";
+        timerButton.disabled = true;
+      }
+
+      function updateTimer() {
+        remainingSeconds = Math.max(0, Math.ceil(
+          startingSeconds - (Date.now() - startedAt) / 1000
+        ));
+        timerReadout.textContent = formatTimer(remainingSeconds);
+        if (remainingSeconds === 0) {
+          finishTimer();
+        } else {
+          session.timerRemainingSeconds = remainingSeconds;
+          session.timerStartedAt = Date.now();
+          startingSeconds = remainingSeconds;
+          startedAt = session.timerStartedAt;
+          saveTimer();
+        }
+      }
+
+      timerButton.addEventListener("click", () => {
+        if (startedAt !== null) {
+          updateTimer();
+          if (remainingSeconds === 0) return;
+          window.clearInterval(timerInterval);
+          timerIntervals.delete(timerInterval);
+          timerInterval = null;
+          startedAt = null;
+          saveTimer();
+          timerButton.textContent = "Resume session";
+          return;
+        }
+
+        startingSeconds = remainingSeconds;
+        startedAt = Date.now();
+        timerButton.textContent = "Pause session";
+        timerReadout.textContent = formatTimer(remainingSeconds);
+        saveTimer();
+        timerInterval = window.setInterval(updateTimer, 1000);
+        timerIntervals.add(timerInterval);
+      });
+
+      if (startedAt !== null && remainingSeconds > 0) {
+        startingSeconds = remainingSeconds;
+        startedAt = Date.now();
+        session.timerRemainingSeconds = remainingSeconds;
+        session.timerStartedAt = startedAt;
+        saveTimer();
+        timerInterval = window.setInterval(updateTimer, 1000);
+        timerIntervals.add(timerInterval);
+      } else if (startedAt !== null) {
+        finishTimer();
+      }
+    }
+
+    function readSavedSessions() {
+      const sessions = JSON.parse(localStorage.getItem("sessions") || "[]");
+      if (!Array.isArray(sessions)) {
+        throw new TypeError("Saved sessions must be a list.");
+      }
+      return sessions;
+    }
+
+    function sessionListKey(sessions) {
+      return JSON.stringify(sessions.map((session) => ({
+        id: session.id,
+        title: session.title,
+        name: session.name,
+        date: session.date,
+        startTime: session.startTime,
+        endTime: session.endTime,
+        breakTime: session.breakTime,
+        chapters: session.chapters,
+        duration: session.duration,
+        completed: session.completed,
+        completedAt: session.completedAt
+      })));
+    }
+
+    function renderSavedSessions() {
+      const latestSessions = readSavedSessions();
+      const latestKey = sessionListKey(latestSessions);
+      if (latestKey === lastSessionListKey) return;
+
+      timerIntervals.forEach((interval) => window.clearInterval(interval));
+      timerIntervals.clear();
+      savedSessions = latestSessions;
+      sessionsContainer.replaceChildren();
+      savedSessions
+        .slice()
+        .sort((first, second) =>
+          `${first.date || ""} ${first.startTime || ""}`.localeCompare(
+            `${second.date || ""} ${second.startTime || ""}`
+          )
+        )
+        .forEach(displaySession);
+      sessionsEmpty.hidden = savedSessions.length > 0;
+      lastSessionListKey = latestKey;
+    }
+
+    renderSavedSessions();
+    window.addEventListener("storage", (event) => {
+      if (event.key === "sessions" || event.key === null) {
+        renderSavedSessions();
+      }
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) renderSavedSessions();
+    });
+
+  </script>
+</body>
+</html>
